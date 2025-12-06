@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Schriftliches Rechnen – 4. Klasse</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      padding: 2rem 2.5rem;
+      max-width: 760px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 1.6rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #4b5563;
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+    }
+    .hidden {
+      display: none;
+    }
+
+    /* Startscreen */
+    .section-title {
+      text-align: center;
+      margin-top: 0.5rem;
+      font-weight: 600;
+      color: #374151;
+    }
+    .mode-buttons, .difficulty-buttons {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-top: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .mode-btn, .diff-btn {
+      padding: 0.6rem 1.4rem;
+      border-radius: 999px;
+      border: 2px solid #d1d5db;
+      background: #f9fafb;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease, box-shadow 0.05s ease;
+    }
+    .mode-btn.selected, .diff-btn.selected {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 5px 15px rgba(37,99,235,0.35);
+    }
+    .mode-btn:active, .diff-btn:active {
+      transform: translateY(1px);
+    }
+    .start-info {
+      margin-top: 0.8rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      min-height: 1.4rem;
+    }
+    .primary-btn {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.6rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #2563eb;
+      color: white;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.05s ease;
+    }
+    .primary-btn:hover {
+      background: #1d4ed8;
+    }
+    .primary-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .primary-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Aufgabenlayout */
+    .layout {
+      display: grid;
+      grid-template-columns: auto repeat(5, 3rem);
+      gap: 0.25rem;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    .label-cell {
+      text-align: right;
+      padding-right: 0.5rem;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+    .digit-cell {
+      text-align: center;
+      font-size: 1.4rem;
+      min-height: 2rem;
+    }
+    .digit-cell span {
+      display: inline-block;
+      min-width: 2rem;
+    }
+    .line-row {
+      grid-column: 1 / span 6;
+      border-bottom: 2px solid #111827;
+      margin-top: 0.2rem;
+    }
+    .input-digit {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 10px;
+      border: 2px solid #d1d5db;
+      font-size: 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      background: #f9fafb;
+    }
+    .input-digit:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.35);
+    }
+    .carry-input {
+      width: 1.4rem;
+      height: 1.1rem;
+      font-size: 0.7rem; /* halb so gross */
+      border-radius: 7px;
+      padding: 0;
+    }
+    .input-digit.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+    .input-digit.incorrect {
+      border-color: #b91c1c;
+      background: #fee2e2;
+    }
+
+    .buttons-row {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .secondary-btn {
+      padding: 0.6rem 1.4rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #f9fafb;
+      color: #111827;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.05s ease, border-color 0.15s ease;
+    }
+    .secondary-btn:hover {
+      background: #e5e7eb;
+      border-color: #9ca3af;
+    }
+    .secondary-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .feedback {
+      margin-top: 0.8rem;
+      text-align: center;
+      min-height: 1.4rem;
+      font-weight: 500;
+    }
+    .feedback.ok {
+      color: #15803d;
+    }
+    .feedback.error {
+      color: #b91c1c;
+    }
+
+    /* Popup-Ziffern-Auswahl */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .popup {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      max-width: 320px;
+      width: 100%;
+    }
+    .popup-title {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .digit-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+    .digit-btn {
+      padding: 0.4rem 0;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.05s ease;
+    }
+    .digit-btn:hover {
+      background: #e5e7eb;
+    }
+    .digit-btn:active {
+      transform: translateY(1px);
+    }
+    .popup-footer {
+      text-align: center;
+    }
+    .popup-close {
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      background: #e5e7eb;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .popup-close:hover {
+      background: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Schriftliches Rechnen</h1>
+  <div class="subtitle">
+    4. Klasse – Zahlenraum bis 10&nbsp;000<br>
+    Schriftliche Addition und Subtraktion mit Behalte- / Ausleihzahlen.
+  </div>
+
+  <!-- Start-Bildschirm -->
+  <div id="start-screen">
+    <div class="section-title">Rechenart wählen</div>
+    <div class="mode-buttons">
+      <button type="button" class="mode-btn" data-mode="add">Addition</button>
+      <button type="button" class="mode-btn" data-mode="sub">Subtraktion</button>
+      <button type="button" class="mode-btn" data-mode="mixed">Gemischt</button>
+    </div>
+
+    <div class="section-title">Schwierigkeit wählen</div>
+    <div class="difficulty-buttons">
+      <button type="button" class="diff-btn" data-diff="easy">
+        Einfach (2 Zahlen)
+      </button>
+      <button type="button" class="diff-btn" data-diff="hard">
+        Schwierig (3 Summanden / 2 Subtrahenden)
+      </button>
+    </div>
+
+    <div class="start-info" id="start-info">
+      Bitte Rechenart und Schwierigkeit auswählen.
+    </div>
+    <button class="primary-btn" id="start-btn" disabled>Los!</button>
+  </div>
+
+  <!-- Aufgaben-Bildschirm -->
+  <div id="exercise-screen" class="hidden">
+    <div id="mode-text"
+         style="text-align:center; font-size:0.95rem; color:#4b5563; margin-bottom:0.4rem;">
+    </div>
+
+    <div class="layout">
+      <!-- Zeile 1: erster Operand -->
+      <div class="label-cell"></div>
+      <div class="digit-cell"><span id="top-0"></span></div>
+      <div class="digit-cell"><span id="top-1"></span></div>
+      <div class="digit-cell"><span id="top-2"></span></div>
+      <div class="digit-cell"><span id="top-3"></span></div>
+      <div class="digit-cell"><span id="top-4"></span></div>
+
+      <!-- Zeile 2: zweiter Operand -->
+      <div class="label-cell"><span id="op1-label">+</span></div>
+      <div class="digit-cell"><span id="mid-0"></span></div>
+      <div class="digit-cell"><span id="mid-1"></span></div>
+      <div class="digit-cell"><span id="mid-2"></span></div>
+      <div class="digit-cell"><span id="mid-3"></span></div>
+      <div class="digit-cell"><span id="mid-4"></span></div>
+
+      <!-- Zeile 3: dritter Operand (optional) -->
+      <div class="label-cell"><span id="op2-label"></span></div>
+      <div class="digit-cell"><span id="bot-0"></span></div>
+      <div class="digit-cell"><span id="bot-1"></span></div>
+      <div class="digit-cell"><span id="bot-2"></span></div>
+      <div class="digit-cell"><span id="bot-3"></span></div>
+      <div class="digit-cell"><span id="bot-4"></span></div>
+
+      <!-- Zeile 4: Behalte / Ausleihzahlen (klein, keine Einerstelle) -->
+      <div class="label-cell"></div>
+      <div class="digit-cell"><input class="input-digit carry-input" data-col="0" readonly></div>
+      <div class="digit-cell"><input class="input-digit carry-input" data-col="1" readonly></div>
+      <div class="digit-cell"><input class="input-digit carry-input" data-col="2" readonly></div>
+      <div class="digit-cell"><input class="input-digit carry-input" data-col="3" readonly></div>
+      <div class="digit-cell"><!-- keine Behalte/Ausleihe bei Einern --></div>
+
+      <!-- Zeile 5: Rechenstrich -->
+      <div class="line-row"></div>
+
+      <!-- Zeile 6: Ergebnis -->
+      <div class="label-cell">=</div>
+      <div class="digit-cell"><input class="input-digit result-input" data-col="0" readonly></div>
+      <div class="digit-cell"><input class="input-digit result-input" data-col="1" readonly></div>
+      <div class="digit-cell"><input class="input-digit result-input" data-col="2" readonly></div>
+      <div class="digit-cell"><input class="input-digit result-input" data-col="3" readonly></div>
+      <div class="digit-cell"><input class="input-digit result-input" data-col="4" readonly></div>
+    </div>
+
+    <div class="buttons-row">
+      <button class="secondary-btn" id="new-btn">Neue Aufgabe</button>
+      <button class="secondary-btn" id="check-btn">Überprüfen</button>
+      <button class="secondary-btn" id="done-btn">Erledigt</button>
+      <button class="secondary-btn" id="back-btn">Zurück zur Auswahl</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+</div>
+
+<!-- Popup für Ziffernauswahl -->
+<div class="popup-overlay" id="popup-overlay">
+  <div class="popup">
+    <div class="popup-title">Ziffer auswählen</div>
+    <div class="digit-grid" id="digit-grid">
+      <!-- Ziffern-Buttons werden per JS erzeugt -->
+    </div>
+    <div class="popup-footer">
+      <button class="popup-close" id="popup-close-btn">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const NUM_COLS = 5; // Zehntausender bis Einer
+
+  let operationChoice = null;   // 'add' | 'sub' | 'mixed'
+  let difficultyChoice = null;  // 'easy' | 'hard'
+  let currentOp = null;         // aktuelle Aufgabe: 'add' oder 'sub'
+
+  let topNumber = 0;
+  let midNumber = 0; // 2. Operand (Summand / Subtrahend)
+  let botNumber = 0; // 3. Operand (nur bei schwierig)
+  let resultDigits = [];
+  let carryDigits = []; // Behalte (Addition) oder Ausleihzahlen (Subtraktion)
+
+  let activeInput = null;
+
+  // Startscreen
+  const startScreen = document.getElementById('start-screen');
+  const exerciseScreen = document.getElementById('exercise-screen');
+  const startBtn = document.getElementById('start-btn');
+  const startInfo = document.getElementById('start-info');
+  const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
+  const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
+
+  // Anzeige oben
+  const modeText = document.getElementById('mode-text');
+  const op1Label = document.getElementById('op1-label');
+  const op2Label = document.getElementById('op2-label');
+
+  // Digit-Spans
+  const topSpans = [...Array(NUM_COLS)].map((_, i) =>
+    document.getElementById('top-' + i)
+  );
+  const midSpans = [...Array(NUM_COLS)].map((_, i) =>
+    document.getElementById('mid-' + i)
+  );
+  const botSpans = [...Array(NUM_COLS)].map((_, i) =>
+    document.getElementById('bot-' + i)
+  );
+
+  const carryInputs = Array.from(document.querySelectorAll('.carry-input')); // Spalten 0..3
+  const resultInputs = Array.from(document.querySelectorAll('.result-input'));
+
+  const newBtn = document.getElementById('new-btn');
+  const checkBtn = document.getElementById('check-btn');
+  const doneBtn = document.getElementById('done-btn');
+  const backBtn = document.getElementById('back-btn');
+  const feedbackEl = document.getElementById('feedback');
+
+  // Popup
+  const popupOverlay = document.getElementById('popup-overlay');
+  const digitGrid = document.getElementById('digit-grid');
+  const popupCloseBtn = document.getElementById('popup-close-btn');
+
+  /* --- Auswahl-Logik Startscreen --- */
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      operationChoice = btn.getAttribute('data-mode');
+      modeButtons.forEach(b => b.classList.toggle('selected', b === btn));
+      updateStartState();
+    });
+  });
+
+  diffButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      difficultyChoice = btn.getAttribute('data-diff');
+      diffButtons.forEach(b => b.classList.toggle('selected', b === btn));
+      updateStartState();
+    });
+  });
+
+  function updateStartState() {
+    if (!operationChoice || !difficultyChoice) {
+      startInfo.textContent = 'Bitte Rechenart und Schwierigkeit auswählen.';
+      startBtn.disabled = true;
+      return;
+    }
+    let opText = '';
+    if (operationChoice === 'add') opText = 'Addition';
+    else if (operationChoice === 'sub') opText = 'Subtraktion';
+    else opText = 'Gemischt (Addition und Subtraktion)';
+
+    let diffText = '';
+    if (difficultyChoice === 'easy') {
+      diffText = 'Einfach (immer 2 Zahlen).';
+    } else {
+      diffText = 'Schwierig (Addition mit 3 Summanden, Subtraktion mit 2 Subtrahenden).';
+    }
+
+    startInfo.textContent = opText + ' – ' + diffText;
+    startBtn.disabled = false;
+  }
+
+  startBtn.addEventListener('click', () => {
+    if (!operationChoice || !difficultyChoice) return;
+    startScreen.classList.add('hidden');
+    exerciseScreen.classList.remove('hidden');
+    generateProblem();
+  });
+
+  backBtn.addEventListener('click', () => {
+    exerciseScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+  });
+
+  /* --- Popup für Ziffern --- */
+
+  function buildDigitButtons() {
+    digitGrid.innerHTML = '';
+    for (let d = 0; d <= 9; d++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'digit-btn';
+      btn.textContent = String(d);
+      btn.addEventListener('click', () => {
+        if (activeInput) {
+          activeInput.value = String(d);
+          activeInput.focus();
+        }
+        hidePopup();
+      });
+      digitGrid.appendChild(btn);
+    }
+  }
+
+  function showPopupForInput(inputEl) {
+    activeInput = inputEl;
+    popupOverlay.style.display = 'flex';
+  }
+
+  function hidePopup() {
+    popupOverlay.style.display = 'none';
+    activeInput = null;
+  }
+
+  popupCloseBtn.addEventListener('click', hidePopup);
+  popupOverlay.addEventListener('click', (e) => {
+    if (e.target === popupOverlay) {
+      hidePopup();
+    }
+  });
+
+  function setupInputClicks() {
+    const allInputs = [...carryInputs, ...resultInputs];
+    allInputs.forEach(inp => {
+      inp.addEventListener('click', () => {
+        inp.classList.remove('correct', 'incorrect');
+        showPopupForInput(inp);
+      });
+    });
+  }
+
+  /* --- Hilfsfunktionen --- */
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function digitsOf(num) {
+    const arr = new Array(NUM_COLS).fill(0);
+    let n = Math.floor(Math.abs(num));
+    for (let i = NUM_COLS - 1; i >= 0; i--) {
+      arr[i] = n % 10;
+      n = Math.floor(n / 10);
+    }
+    return arr;
+  }
+
+  function digitsCount(num) {
+    if (num === 0) return 1;
+    let n = Math.floor(Math.abs(num));
+    let count = 0;
+    while (n > 0) {
+      n = Math.floor(n / 10);
+      count++;
+    }
+    return count;
+  }
+
+  function displayNumbers(d1, d2, d3, useRow3, n1, n2, n3) {
+    // Zeile 1
+    for (let i = 0; i < NUM_COLS; i++) {
+      const isLeadingTopZero =
+        d1[i] === 0 && i < NUM_COLS - digitsCount(n1);
+      topSpans[i].textContent = isLeadingTopZero ? '' : d1[i];
+    }
+    // Zeile 2
+    for (let i = 0; i < NUM_COLS; i++) {
+      const isLeadingMidZero =
+        d2[i] === 0 && i < NUM_COLS - digitsCount(n2);
+      midSpans[i].textContent = isLeadingMidZero ? '' : d2[i];
+    }
+    // Zeile 3 (optional)
+    for (let i = 0; i < NUM_COLS; i++) {
+      if (!useRow3) {
+        botSpans[i].textContent = '';
+      } else {
+        const isLeadingBotZero =
+          d3[i] === 0 && i < NUM_COLS - digitsCount(n3);
+        botSpans[i].textContent = isLeadingBotZero ? '' : d3[i];
+      }
+    }
+  }
+
+  function resetInputs() {
+    [...carryInputs, ...resultInputs].forEach(inp => {
+      inp.value = '';
+      inp.classList.remove('correct', 'incorrect');
+    });
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+  }
+
+  /* --- Aufgaben-Generierung --- */
+
+  function generateProblem() {
+    // Bei "gemischt" für jede Aufgabe frisch wählen
+    if (operationChoice === 'mixed') {
+      currentOp = Math.random() < 0.5 ? 'add' : 'sub';
+    } else {
+      currentOp = operationChoice;
+    }
+
+    if (currentOp === 'add') {
+      op1Label.textContent = '+';
+      op2Label.textContent = (difficultyChoice === 'hard') ? '+' : '';
+      modeText.textContent =
+        (difficultyChoice === 'hard')
+          ? 'Schriftliche Addition mit 3 Summanden.'
+          : 'Schriftliche Addition mit 2 Summanden.';
+      generateAddition();
+    } else {
+      op1Label.textContent = '−';
+      op2Label.textContent = (difficultyChoice === 'hard') ? '−' : '';
+      modeText.textContent =
+        (difficultyChoice === 'hard')
+          ? 'Schriftliche Subtraktion mit 2 Subtrahenden.'
+          : 'Schriftliche Subtraktion mit 1 Subtrahend.';
+      generateSubtraction();
+    }
+  }
+
+  /* --- Addition: 2 oder 3 Summanden --- */
+
+  function generateAddition() {
+    let sum;
+    if (difficultyChoice === 'easy') {
+      // 2 Summanden, Summe <= 9999
+      do {
+        topNumber = randomInt(0, 9999);
+        midNumber = randomInt(0, 9999);
+        botNumber = 0;
+        sum = topNumber + midNumber;
+      } while (sum > 9999);
+    } else {
+      // 3 Summanden, Summe <= 9999
+      do {
+        topNumber = randomInt(0, 9999);
+        midNumber = randomInt(0, 9999);
+        botNumber = randomInt(0, 9999);
+        sum = topNumber + midNumber + botNumber;
+      } while (sum > 9999);
+    }
+
+    const dTop = digitsOf(topNumber);
+    const dMid = digitsOf(midNumber);
+    const dBot = digitsOf(botNumber);
+    const dSum = digitsOf(sum);
+
+    resultDigits = dSum.slice();
+    carryDigits = new Array(NUM_COLS).fill(0);
+
+    // Behalte berechnen (Übertrag nach links)
+    let carryIn = 0;
+    for (let i = NUM_COLS - 1; i >= 0; i--) {
+      const s = dTop[i] + dMid[i] + (difficultyChoice === 'hard' ? dBot[i] : 0) + carryIn;
+      const digit = s % 10;
+      const carryOut = Math.floor(s / 10);
+      resultDigits[i] = digit;
+      if (i - 1 >= 0) {
+        carryDigits[i - 1] = carryOut;
+      }
+      carryIn = carryOut;
+    }
+
+    displayNumbers(dTop, dMid, dBot, difficultyChoice === 'hard', topNumber, midNumber, botNumber);
+    resetInputs();
+  }
+
+  /* --- Subtraktion: 1 Subtrahend (easy) oder 2 Subtrahenden (hard) --- */
+
+  function generateSubtraction() {
+    if (difficultyChoice === 'easy') {
+      // 1 Subtrahend: top - mid
+      topNumber = randomInt(0, 9999);
+      midNumber = randomInt(0, topNumber);
+      botNumber = 0;
+    } else {
+      // 2 Subtrahenden: top - mid - bot
+      // Sicherstellen, dass mid + bot <= top
+      do {
+        topNumber = randomInt(0, 9999);
+        midNumber = randomInt(1, topNumber); // >0
+        const maxBot = topNumber - midNumber;
+        if (maxBot < 1) continue;
+        botNumber = randomInt(1, maxBot);
+      } while (midNumber + botNumber > topNumber);
+    }
+
+    const dTop = digitsOf(topNumber);
+    const dMid = digitsOf(midNumber);
+    const dBot = digitsOf(botNumber);
+
+    const totalSub = (difficultyChoice === 'hard')
+      ? midNumber + botNumber
+      : midNumber;
+
+    const dSubTotal = digitsOf(totalSub);
+
+    // Algorithmus für Ausleihen
+    let tempM = dTop.slice();
+    carryDigits = new Array(NUM_COLS).fill(0);
+
+    for (let i = NUM_COLS - 1; i >= 0; i--) {
+      let m = tempM[i];
+      const s = dSubTotal[i];
+
+      if (m < s) {
+        // aus einer weiter links liegenden Stelle "borgen"
+        let j = i - 1;
+        while (j >= 0 && tempM[j] === 0) {
+          j--;
+        }
+        if (j >= 0) {
+          tempM[j] -= 1;
+          for (let k = j + 1; k < i; k++) {
+            tempM[k] += 10;
+          }
+          m += 10;
+          if (i - 1 >= 0) {
+            carryDigits[i - 1] = 1; // in diese Spalte wurde "ausgeliehen"
+          }
+        }
+      }
+      const d = m - s;
+      tempM[i] = d;
+    }
+
+    resultDigits = tempM.slice();
+
+    displayNumbers(dTop, dMid, dBot, difficultyChoice === 'hard', topNumber, midNumber, botNumber);
+    resetInputs();
+  }
+
+  /* --- Lösung prüfen --- */
+
+  function checkSolution() {
+    let allCorrect = true;
+
+    // Behalte / Ausleihzahlen prüfen (Spalten 0..3, leeres Feld = 0)
+    carryInputs.forEach(inp => {
+      const col = parseInt(inp.getAttribute('data-col'), 10);
+      const expected = carryDigits[col];
+      const value = inp.value === '' ? 0 : parseInt(inp.value, 10);
+
+      inp.classList.remove('correct', 'incorrect');
+      if (value === expected) {
+        inp.classList.add('correct');
+      } else {
+        inp.classList.add('incorrect');
+        allCorrect = false;
+      }
+    });
+
+    // Ergebnis prüfen (Spalten 0..4, leeres Feld = 0)
+    resultInputs.forEach(inp => {
+      const col = parseInt(inp.getAttribute('data-col'), 10);
+      const expected = resultDigits[col];
+      const value = inp.value === '' ? 0 : parseInt(inp.value, 10);
+
+      inp.classList.remove('correct', 'incorrect');
+      if (value === expected) {
+        inp.classList.add('correct');
+      } else {
+        inp.classList.add('incorrect');
+        allCorrect = false;
+      }
+    });
+
+    if (allCorrect) {
+      feedbackEl.textContent = 'Super, alles korrekt gelöst! 🎉';
+      feedbackEl.className = 'feedback ok';
+    } else {
+      feedbackEl.textContent = 'Einige Ziffern sind noch falsch. Versuche es zu verbessern.';
+      feedbackEl.className = 'feedback error';
+    }
+  }
+
+  /* --- "Erledigt" an LearningView melden --- */
+
+  function markDone() {
+    feedbackEl.textContent = 'Aufgabe als erledigt markiert. (LearningView wird informiert, falls eingebunden.)';
+    feedbackEl.className = 'feedback ok';
+
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          {
+            type: 'lv_task_done',
+            status: 'completed',
+            operationChoice,
+            difficultyChoice,
+            lastMode: currentOp
+          },
+          '*'
+        );
+      }
+    } catch (e) {
+      console.error('Senden an Parent fehlgeschlagen:', e);
+    }
+  }
+
+  /* --- Events --- */
+
+  newBtn.addEventListener('click', generateProblem);
+  checkBtn.addEventListener('click', checkSolution);
+  doneBtn.addEventListener('click', markDone);
+
+  // Initialisierung
+  buildDigitButtons();
+  setupInputClicks();
+</script>
+</body>
+</html>
